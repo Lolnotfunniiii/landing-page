@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Suite — Local Client-Side PDF Tools</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem("pdfsuite-theme") || "system";
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme-mode", mode);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="startup-banner" class="error-banner" role="alert" hidden></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-wrap">
+        <button type="button" id="brand-home-btn" class="brand-btn" aria-label="PDF Suite Home">
+          <span class="brand-mark" aria-hidden="true">PDF</span>
+          <span class="brand-name">PDF Suite</span>
+        </button>
+        <span class="brand-badge">100% Local</span>
+      </div>
+
+      <nav class="step-indicator" aria-label="Workflow steps">
+        <span class="step-pill" data-step="1">1. Choose a Tool</span>
+        <span class="step-sep" aria-hidden="true">/</span>
+        <span class="step-pill" data-step="2">2. Drop Files</span>
+        <span class="step-sep" aria-hidden="true">/</span>
+        <span class="step-pill" data-step="3">3. Edit &amp; Download</span>
+      </nav>
+
+      <div class="header-actions">
+        <label for="theme-select" class="sr-only">Theme</label>
+        <select id="theme-select" class="theme-select" aria-label="Color theme">
+          <option value="system">Theme: System</option>
+          <option value="light">Theme: Light</option>
+          <option value="dark">Theme: Dark</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="container main-content">
+    <section id="home-view" class="home-view">
+      <div class="hero-bar">
+        <div>
+          <h1>Private PDF tools in your browser</h1>
+          <p class="subtitle">Process, edit, and organize PDFs locally. Nothing is uploaded.</p>
+        </div>
+        <div class="search-wrap">
+          <label for="tool-search" class="sr-only">Search tools</label>
+          <input id="tool-search" type="search" class="search-input" placeholder="Search tools (e.g. merge, crop, ocr)..." autocomplete="off">
+        </div>
+      </div>
+      <div id="tool-groups" class="tool-groups"></div>
+      <p id="no-tools-msg" class="empty-msg" hidden>No tools match your search.</p>
+    </section>
+
+    <section id="tool-view" class="tool-view" hidden>
+      <div class="tool-header">
+        <button type="button" id="back-btn" class="btn btn-secondary">← Back</button>
+        <div class="tool-title-block">
+          <h2 id="active-tool-title"></h2>
+          <p id="active-tool-desc" class="subtitle"></p>
+        </div>
+      </div>
+      <div id="tool-workspace" class="tool-workspace"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Your files never leave your device.</span>
+      <div class="footer-links">
+        <button type="button" id="privacy-note-btn" class="link-btn">Privacy note</button>
+        <a href="README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/Lolnotfunniiii/landing-page" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="aria-status" class="sr-only" aria-live="polite"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="modal-root" class="modal-backdrop" hidden></div>
+
+  <aside id="debug-drawer" class="debug-drawer" aria-label="Debug log">
+    <div class="debug-bar">
+      <button type="button" id="debug-toggle-btn" class="debug-toggle" aria-expanded="false">
+        Debug log (<span id="debug-count">0</span>)
+      </button>
+      <div class="debug-actions" id="debug-actions" hidden>
+        <button type="button" id="debug-copy-btn" class="btn btn-sm btn-secondary">Copy all</button>
+        <button type="button" id="debug-clear-btn" class="btn btn-sm btn-secondary">Clear</button>
+        <button type="button" id="debug-close-btn" class="btn btn-sm btn-secondary">Close</button>
+      </div>
+    </div>
+    <div id="debug-panel" class="debug-panel" hidden>
+      <div id="debug-entries" class="debug-entries"></div>
+    </div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

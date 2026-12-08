@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sample PDF Generator — PDF Suite</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    button {
+      min-height: 44px;
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #status { margin-top: 16px; color: #374151; }
+  </style>
+</head>
+<body>
+  <h1>Sample PDF Generator</h1>
+  <p>Generates a 3-page <code>sample.pdf</code> in your browser using <code>pdf-lib</code> with text and one AcroForm field.</p>
+  <button type="button" id="gen-btn">Generate &amp; Download sample.pdf</button>
+  <p id="status"></p>
+
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script>
+    document.getElementById("gen-btn").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      try {
+        status.textContent = "Generating sample.pdf...";
+        const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+        const doc = await PDFDocument.create();
+        doc.setTitle("Sample Test Document");
+        doc.setAuthor("PDF Suite Test Generator");
+        doc.setSubject("3-page sample PDF");
+        doc.setKeywords(["sample", "test", "acroform"]);
+
+        const font = await doc.embedFont(StandardFonts.Helvetica);
+        const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+
+        const p1 = doc.addPage([595, 842]);
+        p1.drawText("Sample PDF — Page 1", { x: 50, y: 770, size: 22, font: bold, color: rgb(0.1, 0.2, 0.5) });
+        p1.drawText("This is a sample paragraph for testing Edit, Split, Crop, OCR, and Flatten.", { x: 50, y: 730, size: 12, font });
+        p1.drawText("Name Field:", { x: 50, y: 680, size: 12, font: bold });
+
+        const form = doc.getForm();
+        const nameField = form.createTextField("sample.name");
+        nameField.setText("Jane Doe");
+        nameField.addToPage(p1, { x: 130, y: 672, width: 220, height: 24 });
+
+        const p2 = doc.addPage([595, 842]);
+        p2.drawText("Sample PDF — Page 2", { x: 50, y: 770, size: 22, font: bold, color: rgb(0.1, 0.4, 0.2) });
+        p2.drawText("Second page content for rotation, reordering, and page numbering tests.", { x: 50, y: 730, size: 12, font });
+
+        const p3 = doc.addPage([595, 842]);
+        p3.drawText("Sample PDF — Page 3", { x: 50, y: 770, size: 22, font: bold, color: rgb(0.5, 0.1, 0.1) });
+        p3.drawText("Final page of the 3-page sample document.", { x: 50, y: 730, size: 12, font });
+
+        const bytes = await doc.save();
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sample.pdf";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "Downloaded sample.pdf (3 pages, 1 form field).";
+      } catch (err) {
+        status.textContent = "Error: " + (err && err.message ? err.message : err);
+      }
+    });
+  </script>
+</body>
+</html>
